@@ -33,6 +33,28 @@ describe("request building", () => {
     expect(mock.calls[0]!.headers.has("authorization")).toBe(false);
   });
 
+  it("lets the SDK API key override caller Authorization regardless of header casing", async () => {
+    const { cartiq, calls } = client({
+      apiKey: "sdk-key",
+      headers: { Authorization: "Basic caller-credentials", "X-App": "demo" },
+    });
+
+    await cartiq.describe();
+
+    expect(calls[0]!.headers.get("authorization")).toBe("Bearer sdk-key");
+    expect(calls[0]!.headers.get("x-app")).toBe("demo");
+  });
+
+  it("lets a per-request requestId override an extra header regardless of casing", async () => {
+    const { cartiq, calls } = client({
+      headers: { "X-Request-Id": "default-id" },
+    });
+
+    await cartiq.describe({ requestId: "request-42" });
+
+    expect(calls[0]!.headers.get("x-request-id")).toBe("request-42");
+  });
+
   it("serializes arrays as repeated keys and drops undefined", async () => {
     const { cartiq, calls } = client();
     await cartiq.search({

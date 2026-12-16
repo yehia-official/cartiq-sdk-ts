@@ -223,14 +223,14 @@ export class CartIQ {
     const market = o.market;
     const query = toSearchParams(params).toString();
     const url = `${o.baseUrl}/markets/${encodeURIComponent(market)}/v1/${encodeURIComponent(tool)}${query ? `?${query}` : ""}`;
-    const headers: Record<string, string> = {
-      accept: "application/json",
-      ...o.headers,
-    };
-    if (o.apiKey) headers.authorization = `Bearer ${o.apiKey}`;
-    if (options.requestId) headers["x-request-id"] = options.requestId;
-    if (!("user-agent" in lowerKeys(headers)) && isServerRuntime()) {
-      headers["user-agent"] = `cartiq-sdk-ts/${VERSION}`;
+    const headers = new Headers({ accept: "application/json" });
+    for (const [name, value] of Object.entries(o.headers)) {
+      headers.set(name, value);
+    }
+    if (o.apiKey) headers.set("authorization", `Bearer ${o.apiKey}`);
+    if (options.requestId) headers.set("x-request-id", options.requestId);
+    if (!headers.has("user-agent") && isServerRuntime()) {
+      headers.set("user-agent", `cartiq-sdk-ts/${VERSION}`);
     }
 
     const maxRetries = Math.max(0, options.maxRetries ?? o.maxRetries);
@@ -463,12 +463,6 @@ export class CartIQ {
   ): Promise<AssortmentGapResult> {
     return this.request("assortment_gap", params, options);
   }
-}
-
-function lowerKeys(headers: Record<string, string>): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const [k, v] of Object.entries(headers)) out[k.toLowerCase()] = v;
-  return out;
 }
 
 /** Browsers refuse a custom user-agent header; only set one outside them. */
