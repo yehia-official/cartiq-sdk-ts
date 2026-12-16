@@ -87,6 +87,8 @@ for (const hit of hits) {
 }
 ```
 
+Each operation has a metered unit cost documented by the API contract (`x-price` in `spec/openapi.json`). `describe()` is free, and API refusals are not billed. Check the contract and your account plan before designing high-volume workflows.
+
 Need to inspect the market contract before building filters? Start with the free `describe()` call:
 
 ```ts
