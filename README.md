@@ -18,7 +18,12 @@
 
 ---
 
-## The integration problem
+## 
+<p align="center">
+  <img src="assets/readme-hero.svg" alt="CartIQ SDK request lifecycle" width="100%" />
+</p>
+
+The integration problem
 
 A market API is useful only when application code can consume it consistently. Hand-written HTTP calls quickly turn into repeated query serialization, status handling, retry rules, and hand-maintained types.
 
